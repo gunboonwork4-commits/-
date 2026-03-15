@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบตรวจรับพัสดุ โรงพยาบาลสุรินทร์</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary-color: #28a745; }
+
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* รูปพื้นหลังจาง 40% */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7b3f9s7o0L6qH2t8x5mR1I_7l_2s_t7iU4oUvC_X2b8v9oK4T7I/s1600/%25E0%25B9%2582%25E0%25B8%25A3%25E0%25B8%2587%25E0%25B8%259E%25E0%25B8%25A2%25E0%25B8%25B2%25E0%25B8%25B2%25E0%25B8%25A5%25E0%25B8%25AA%25E0%25B8%25B8%25E0%25B8%25A3%25E0%25B8%25B4%25E0%25B8%2597%25E0%25B8%25A3%25E0%25B9%258C.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain; 
+            opacity: 0.4; /* จาง 40% */
+            z-index: -1;
+        }
+
+        .table-container { 
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 15px; 
+            border-radius: 15px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .hospital-logo { width: 50px; height: auto; }
+        h2 { font-weight: 600; color: var(--primary-color); font-size: 1.4rem; margin: 0; }
+
+        /* จัดการตารางไม่ให้ซ้อนกัน */
+        .table-responsive { 
+            max-height: 75vh; 
+            overflow-x: auto; /* เลื่อนซ้ายขวาได้ในมือถือ */
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .table { 
+            font-size: 0.85rem; /* ขนาดฟอนต์เล็กลงเพื่อให้พอดี */
+            margin-bottom: 0;
+            min-width: 1200px; /* บังคับความกว้างขั้นต่ำไม่ให้ข้อมูลเบียดกัน */
+        }
+
+        thead th { 
+            position: sticky; 
+            top: 0; 
+            background-color: var(--primary-color) !important;
+            color: white;
+            white-space: nowrap; /* ห้ามตัวหนังสือขึ้นบรรทัดใหม่ในหัวตาราง */
+            text-align: center;
+            padding: 12px 8px !important;
+        }
+
+        td { 
+            white-space: nowrap; /* ห้ามตัวหนังสือซ้อนหรือขึ้นบรรทัดใหม่ */
+            padding: 8px !important;
+            vertical-align: middle;
+        }
+
+        /* ปุ่มลิงก์เปิดเอกสาร */
+        .btn-link-custom {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            border-radius: 15px;
+            background-color: #fff;
+            color: #0d6efd;
+            border: 1px solid #0d6efd;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .btn-link-custom:hover { background-color: #0d6efd; color: white; }
+
+        .search-box {
+            border-radius: 20px;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        /* ปรับแต่งสำหรับมือถือ */
+        @media (max-width: 768px) {
+            h2 { font-size: 1.1rem; }
+            .hospital-logo { width: 40px; }
+            .table-container { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="table-container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-12">
+                <div class="header-section">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgchs8oVQ3B8Zd-wFUZDNIgh8cXaJ-Ao6IdpDhfenv4EKfLyPPbtsB7rD_v75hhAgbP1B2_Zjw1Jiu2xRUseqkwFtKDkLYdNtSAy6QCUJghTW6BjFrAdpj6t7wYsgm5zgkr42GsdVc8n00/s1600/%25E0%25B9%2582%25E0%25B8%25A3%25E0%25B8%2587%25E0%25B8%259E%25E0%25B8%25A2%25E0%25B8%25B2%25E0%25B8%25B2%25E0%25B8%25A5%25E0%25B8%25AA%25E0%25B8%25B8%25E0%25B8%25A3%25E0%25B8%25B4%25E0%25B8%2597%25E0%25B8%25A3%25E0%25B9%258C%25E0%25B9%2583%25E0%25B8%25AB%25E0%25B8%25A1%25E0%25B9%2588.png" class="hospital-logo">
+                    <div>
+                        <h2>ระบบตรวจรับพัสดุ</h2>
+                        <div style="font-size: 0.75rem;" class="text-muted">โรงพยาบาลสุรินทร์</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="d-flex gap-2 mb-3">
+                    <input type="text" id="searchInput" onkeyup="filterTable()" class="form-control search-box" placeholder="🔎 ค้นหาข้อมูล...">
+                    <button onclick="loadData()" class="btn btn-success rounded-pill px-3" style="white-space: nowrap;">🔄 รีเฟรช</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="poTable">
+                <thead id="table-header"></thead>
+                <tbody id="table-body">
+                    <tr><td class="text-center py-5">กำลังโหลดข้อมูล...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="error-message" class="alert alert-danger mt-3 d-none"></div>
+    </div>
+</div>
+
+<script>
+    const API_KEY = 'AIzaSyCE1oH6pKmUmL_FmoP5EJfidz8WOXNjpiQ'; 
+    const SHEET_ID = '1-RR1-KP9lmvNQi0wKq_aQty8Dk8XxorwBLGvBMkaR0U';
+    const RANGE = 'ชีต1!A1:Z100'; 
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
+
+    function loadData() {
+        const tableBody = document.getElementById('table-body');
+        const tableHeader = document.getElementById('table-header');
+        
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                const rows = data.values;
+                if (!rows) return;
+
+                // หัวตาราง
+                let hHtml = '<tr><th style="width:50px">ลำดับ</th>';
+                rows[0].forEach(col => hHtml += `<th>${col}</th>`);
+                hHtml += '</tr>';
+                tableHeader.innerHTML = hHtml;
+
+                // เนื้อหา
+                let bHtml = '';
+                for (let i = 1; i < rows.length; i++) {
+                    if (rows[i].length === 0) continue;
+                    bHtml += `<tr><td class="text-center fw-bold bg-light">${i}</td>`;
+                    rows[0].forEach((_, idx) => {
+                        let val = rows[i][idx] || "-";
+                        if (typeof val === 'string' && val.startsWith('http')) {
+                            bHtml += `<td class="text-center"><a href="${val}" target="_blank" class="btn-link-custom">🔗 เปิดเอกสาร</a></td>`;
+                        } else {
+                            bHtml += `<td>${val}</td>`;
+                        }
+                    });
+                    bHtml += '</tr>';
+                }
+                tableBody.innerHTML = bHtml;
+            })
+            .catch(err => {
+                document.getElementById('error-message').classList.remove('d-none');
+                document.getElementById('error-message').innerText = "โหลดข้อมูลไม่สำเร็จ";
+            });
+    }
+
+    function filterTable() {
+        let input = document.getElementById("searchInput").value.toUpperCase();
+        let tr = document.getElementById("poTable").getElementsByTagName("tr");
+        for (let i = 1; i < tr.length; i++) {
+            let found = false;
+            let td = tr[i].getElementsByTagName("td");
+            for (let j = 1; j < td.length; j++) {
+                if (td[j] && td[j].innerText.toUpperCase().indexOf(input) > -1) {
+                    found = true; break;
+                }
+            }
+            tr[i].style.display = found ? "" : "none";
+        }
+    }
+    window.onload = loadData;
+</script>
+</body>
+</html>
